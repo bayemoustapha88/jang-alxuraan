@@ -169,7 +169,7 @@ function say(text){
 try{speechSynthesis.getVoices()}catch(e){}
 /* ---------- audio ---------- */
 let MAN=null;
-async function manifest(){if(!MAN){try{const r=await fetch('audio/manifest.json');MAN=r.ok?await r.json():{}}catch(e){MAN={}}MAN.vs={has:()=>true,size:6236};MAN.ls=new Set([...(MAN.l||[]),...Object.keys(MAN.lb||{})])}return MAN}
+async function manifest(){if(!MAN){try{const r=await fetch('manifest-audio.json');MAN=r.ok?await r.json():{}}catch(e){MAN={}}MAN.vs={has:()=>true,size:6236};MAN.ls=new Set([...(MAN.l||[]),...Object.keys(MAN.lb||{})])}return MAN}
 const BUND=new Map();
 const EA={husary:'Husary_Muallim_128kbps',maher:'Maher_AlMuaiqly_64kbps',afasy:'Alafasy_64kbps',rifai:'Hani_Rifai_64kbps',ghamdi:'Ghamadi_40kbps'};
 async function verseUrl(s,a,rid){rid=rid||curRec();return 'https://everyayah.com/data/'+(EA[rid]||EA.husary)+'/'+vcode(s,a)+'.mp3'}
@@ -199,8 +199,8 @@ const WURL=(s,v,k)=>'https://raw.githubusercontent.com/coolguyx9/audio-words-new
 async function playWord(s,v,k,fallback){try{stopAudio();await playOnce(WURL(s,v,k),1);return}catch(e){}say(fallback)}
 async function playCode(code,fallback){
  const M=await manifest();
- if(code&&(M.lb||{})[code]){try{const r=M.lb[code];stopAudio();await playOnce(await sliceUrl('audio/lecons.mp3',r[0],r[1],'lb'+code),1);return}catch(e){}}
- if(code&&(M.l||[]).includes(code)){try{stopAudio();await playOnce(await blobUrl('audio/l/'+code+'.mp3'),1);return}catch(e){}}
+ if(code&&(M.lb||{})[code]){try{const r=M.lb[code];stopAudio();await playOnce(await sliceUrl('lecons.mp3',r[0],r[1],'lb'+code),1);return}catch(e){}}
+ if(code&&(M.l||[]).includes(code)){try{stopAudio();await playOnce(await blobUrl('l-'+code+'.mp3'),1);return}catch(e){}}
  say(fallback);
 }
 /* barre audio d'une sourate : host = conteneur, nums = versets, el = fonction verset -> élément à surligner */
@@ -389,7 +389,7 @@ let IDX=null;const CACHE=new Map();
 async function idx(){if(!IDX){const r=await fetch('sourates.json');IDX=await r.json()}return IDX}
 const CHS=[1, 3, 5, 7, 11, 17, 24, 33, 42, 60],MPH={},CHP={};
 const chunkOf=n=>{let i=0;while(i+1<CHS.length&&CHS[i+1]<=n)i++;return i};
-async function loadChunk(n){const i=chunkOf(n);if(!CHP[i])CHP[i]=fetch('d/'+i+'.json').then(r=>{if(!r.ok)throw new Error('404');return r.json()}).then(o=>{for(const [k,e] of Object.entries(o)){CACHE.set(+k,e.v);if(e.m)MPH[k]=e.m}}).catch(e=>{delete CHP[i];throw e});return CHP[i]}
+async function loadChunk(n){const i=chunkOf(n);if(!CHP[i])CHP[i]=fetch('d'+i+'.json').then(r=>{if(!r.ok)throw new Error('404');return r.json()}).then(o=>{for(const [k,e] of Object.entries(o)){CACHE.set(+k,e.v);if(e.m)MPH[k]=e.m}}).catch(e=>{delete CHP[i];throw e});return CHP[i]}
 async function sura(n){if(!CACHE.has(n))await loadChunk(n);return CACHE.get(n)}
 const BISM='بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ';
 const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ'’\-\s]/g,'');
