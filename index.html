@@ -198,6 +198,7 @@ async function sliceUrl(path,a,b,key){if(BLOBS.has(key))return BLOBS.get(key);
 const WURL=(s,v,k)=>'https://raw.githubusercontent.com/coolguyx9/audio-words-new/master/'+s+'/'+pad3(s)+'_'+pad3(v)+'_'+pad3(k)+'.mp3';
 async function playWord(s,v,k,fallback){try{stopAudio();await playOnce(WURL(s,v,k),1);return}catch(e){}say(fallback)}
 async function playCode(code,fallback){
+ if(code&&/^let-\d\d$/.test(code)){try{stopAudio();await playOnce(code+'.mp3',1);return}catch(e){}}
  const M=await manifest();
  if(code&&(M.lb||{})[code]){try{const r=M.lb[code];stopAudio();await playOnce(await sliceUrl('lecons.mp3',r[0],r[1],'lb'+code),1);return}catch(e){}}
  if(code&&(M.l||[]).includes(code)){try{stopAudio();await playOnce(await blobUrl('l-'+code+'.mp3'),1);return}catch(e){}}
