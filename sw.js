@@ -1,4 +1,4 @@
-const C='jang-v4';
+const C='jang-v5';
 const CORE=['./','index.html','sourates.json','wbw.json','manifest-audio.json','manifest.webmanifest','icon-192.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});

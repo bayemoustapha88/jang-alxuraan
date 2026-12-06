@@ -87,6 +87,33 @@ input[type=search]{width:100%;font:16px Outfit,sans-serif;padding:12px 16px;bord
 .shead{background:var(--leather);color:var(--leather-ink);border-radius:20px;padding:22px;text-align:center;margin-bottom:12px}
 .shead .ar{font-size:44px;line-height:1.4}
 .shead p{margin:4px 0 0;opacity:.85}
+.pdfbtn{margin-top:12px;background:var(--leather-ink);color:var(--leather);border:0}
+.pdfpanel{background:#fffdf9;border:2px solid #e9cf9f;border-radius:16px;padding:16px;margin:0 0 12px;display:flex;flex-direction:column;gap:6px}
+.pdfpanel[hidden]{display:none}
+.pdfpanel label{display:flex;gap:8px;align-items:center;font-size:16px}
+#printdoc{display:none}
+@media print{
+ @page{size:A4;margin:16mm 14mm 18mm}
+ body>*:not(#printdoc){display:none!important}
+ body{background:#fff!important}
+ #printdoc{display:block;color:#1a1414;font-family:Outfit,Arial,sans-serif;font-size:11pt}
+ .p-head{text-align:center;border-bottom:2px solid #b98a46;padding-bottom:8pt;margin-bottom:10pt}
+ .p-name{font-family:'Amiri Quran',serif;font-size:30pt;margin:0 0 8pt;color:#6e1f3b;line-height:1.9}
+ .p-head h1{font-size:16pt;margin:2pt 0;color:#6e1f3b}
+ .p-head p{margin:0;color:#5b4e4f}
+ .p-bas{font-family:'Amiri Quran',serif;font-size:22pt;text-align:center;direction:rtl;margin:6pt 0 10pt;line-height:1.8}
+ .p-v{break-inside:avoid;page-break-inside:avoid;padding:6pt 0;border-bottom:1px solid #eadfcd}
+ .p-ar{font-family:'Amiri Quran',serif;font-size:20pt;line-height:2;direction:rtl;text-align:right;margin:0}
+ .p-n{color:#b98a46;font-size:16pt}
+ .p-ph{font-style:italic;color:#6e1f3b;margin:2pt 0;line-height:1.45}
+ .p-fr{margin:2pt 0;line-height:1.45;color:#2b2224}
+ .p-wb{display:flex;flex-direction:row-reverse;flex-wrap:wrap;gap:4pt;margin:3pt 0}
+ .p-wb span{display:flex;flex-direction:column;align-items:center;border:1px solid #e9cf9f;border-radius:4pt;padding:2pt 5pt;min-width:40pt}
+ .p-war{font-family:'Amiri Quran',serif;font-size:15pt;font-weight:400;line-height:1.7}
+ .p-wb i{font-size:8.5pt;color:#6e1f3b}
+ .p-wb small{font-size:8pt;color:#5b4e4f}
+ .p-foot{margin-top:14pt;padding-top:6pt;border-top:1px solid #b98a46;font-size:8.5pt;color:#5b4e4f;text-align:center}
+}
 .tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;margin:14px 0;position:sticky;top:68px;background:var(--bg);padding:8px 0;z-index:3}
 .chip{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;min-height:44px;padding:6px 12px;font:500 14px Outfit,sans-serif;cursor:pointer}
 .chip[aria-pressed=true]{background:var(--wood);border-color:var(--wood);color:#fff}
@@ -585,14 +612,39 @@ async function surah(n,focus,mode){
  if(mode==='lire'&&(!S.last||S.last.s!==n)){S.last={s:n,v:focus||1};save()}
  const tabs=[['lire','Lecture',1],['mot','Mot à mot',hasW],['memo','Mémoriser',canM]].filter(t=>t[2]);
  app.innerHTML=`<p class="kicker"><a href="#lire">Les sourates</a> › ${n}</p>
- <div class="shead"><div class="ar">سُورَةُ ${m[1]}</div><h2 style="margin:4px 0 0">${n}. ${esc(m[2])} — ${esc(m[3])}</h2><p>${m[4]==='meccan'?'Mecquoise':'Médinoise'} · ${m[5]} versets</p></div>
+ <div class="shead"><div class="ar">سُورَةُ ${m[1]}</div><h2 style="margin:4px 0 0">${n}. ${esc(m[2])} — ${esc(m[3])}</h2><p>${m[4]==='meccan'?'Mecquoise':'Médinoise'} · ${m[5]} versets</p>
+ <button class="btn pdfbtn" id="pdfb" aria-expanded="false">📄 Télécharger en PDF</button></div>
+ <div class="pdfpanel" id="pdfp" hidden><p style="margin:0 0 8px"><b>Contenu du document</b></p>
+ <label><input type="checkbox" data-o="ar" checked> Texte arabe</label>
+ <label><input type="checkbox" data-o="ph" checked> Transcription phonétique</label>
+ <label><input type="checkbox" data-o="fr" checked> Traduction française</label>
+ <label><input type="checkbox" data-o="wb"> Mot à mot (plus long)</label>
+ <button class="btn" id="pdfgo" style="margin-top:10px">Créer le PDF</button>
+ <p class="muted" style="font-size:13px;margin:8px 0 0">Dans la fenêtre qui s’ouvre, choisis « Enregistrer au format PDF » comme imprimante, puis Enregistrer.</p></div>
  ${tabs.length>1?`<nav class="seg" aria-label="Mode">${tabs.map(t=>`<a href="#${t[0]==='lire'?'sourate':t[0]}-${n}" ${t[0]===mode?'aria-current="page"':''}>${t[1]}</a>`).join('')}</nav>`:''}
  <div id="sv"></div>
  <div class="pager">${n>1?`<a class="btn ghost" href="#${mode==='lire'?'sourate':mode}-${n-1}">← ${esc(L[n-2][2])}</a>`:'<span></span>'}${n<114?`<a class="btn ghost" href="#${mode==='lire'?'sourate':mode}-${n+1}">${esc(L[n][2])} →</a>`:''}</div>
  <p class="muted" style="font-size:14px">Traduction : Muhammad Hamidullah. ${mode==='lire'?'Phonétique adaptée automatiquement pour les francophones, à relire.':mode==='mot'?(gl?'Mot à mot rédigé pour ce programme, à faire valider par un enseignant.':'Phonétique mot par mot générée automatiquement, à relire. Le sens est donné par la traduction du verset.'):''}</p>`;
  const sv=$('#sv');CTXMEMO=false;
+ $('#pdfb').onclick=()=>{const p=$('#pdfp');p.hidden=!p.hidden;$('#pdfb').setAttribute('aria-expanded',String(!p.hidden))};
+ $('#pdfgo').onclick=()=>{const o={};document.querySelectorAll('#pdfp [data-o]').forEach(c=>o[c.dataset.o]=c.checked);if(!o.ar&&!o.ph&&!o.fr&&!o.wb){toast('Coche au moins un contenu.');return}printSurah(n,m,V,o,gl)};
  if(mode==='mot'){sv.innerHTML='<p class="muted">Chargement du mot à mot…</p>';wbwFor(n,V).then(vs=>renderWbw(sv,n,V,vs,gl)).catch(()=>{sv.innerHTML='<p>Impossible de charger le mot à mot.</p>'})}else if(mode==='memo')renderMemo(sv,n,V);else renderRead(sv,n,V,focus);
 }
+
+async function printSurah(n,m,V,o,gl){
+ const btn=$('#pdfgo');btn.disabled=true;btn.textContent='Préparation…';
+ let WBV=null;if(o.wb){try{WBV=await wbwFor(n,V)}catch(e){toast('Mot à mot indisponible, il ne sera pas inclus.')}}
+ const bas=(n!==1&&n!==9)?'<p class="p-bas">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</p>':'';
+ const vs=V.map((v,i)=>{const k=i+1;let w='';
+  if(WBV&&WBV[i]){w='<div class="p-wb">'+WBV[i][1].map(x=>`<span><b class="p-war">${x[0]}</b><i>${esc(x[1])}</i>${x[2]?`<small>${esc(x[2])}</small>`:''}</span>`).join('')+'</div>'}
+  return `<div class="p-v">${o.ar?`<p class="p-ar">${v[0]} <span class="p-n">﴿${k.toLocaleString('ar-EG')}﴾</span></p>`:''}${w}${o.ph?`<p class="p-ph"><b>${k}.</b> ${esc(v[1])}</p>`:''}${o.fr?`<p class="p-fr">${o.ph?'':`<b>${k}.</b> `}${esc(v[2])}</p>`:''}</div>`}).join('');
+ let d=document.getElementById('printdoc');if(!d){d=document.createElement('div');d.id='printdoc';document.body.appendChild(d)}
+ d.innerHTML=`<header class="p-head"><p class="p-name">سُورَةُ ${m[1]}</p><h1>Sourate ${n} · ${esc(m[2])}</h1><p>${esc(m[3])} · ${m[4]==='meccan'?'Mecquoise':'Médinoise'} · ${m[5]} versets</p></header>${bas}${vs}
+ <footer class="p-foot">Jàng Alxuraan · Texte coranique (lecture Hafs) · Traduction : Muhammad Hamidullah · Phonétique adaptée pour les francophones${gl?'':' (générée automatiquement, à relire)'} · À faire relire par un enseignant qualifié.</footer>`;
+ const t=document.title;document.title=`Sourate ${n} - ${m[2]}`;
+ try{await document.fonts.ready}catch(e){}
+ const done=()=>{document.title=t;btn.disabled=false;btn.textContent='Créer le PDF';removeEventListener('afterprint',done)};
+ addEventListener('afterprint',done);setTimeout(()=>{window.print();setTimeout(done,1500)},150)}
 
 function renderRead(sv,n,V,focus){
  const cls=()=>['ar','ph','fr'].filter(k=>!S.view[k]).map(k=>'hide-'+k).join(' ');
